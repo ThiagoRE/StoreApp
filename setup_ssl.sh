@@ -39,9 +39,9 @@ if [ ! -f "/etc/letsencrypt/live/$DOMAIN/fullchain.pem" ]; then
       -subj "/CN=$DOMAIN" 2>/dev/null || true
 fi
 
-# 4. Asegurar que Docker Compose esté corriendo
-echo -e "${YELLOW}Iniciando servicios Docker con soporte SSL (puertos 80 y 443)...${NC}"
-docker compose up -d --build
+# 4. Asegurar que Docker Compose Producción esté corriendo
+echo -e "${YELLOW}Iniciando servicios Docker Producción con soporte SSL...${NC}"
+docker compose -f docker-compose.prod.yml up -d --build
 
 # 5. Obtener el certificado SSL oficial de Let's Encrypt vía ACME Webroot
 echo -e "${YELLOW}Solicitando certificado oficial SSL a Let's Encrypt...${NC}"
@@ -56,8 +56,8 @@ certbot certonly --webroot -w /var/www/certbot \
 }
 
 # 6. Reiniciar Nginx en Docker para cargar el certificado definitivo
-echo -e "${YELLOW}Recargando Nginx en Docker...${NC}"
-docker compose exec frontend nginx -s reload || docker compose restart frontend
+echo -e "${YELLOW}Recargando Nginx en Docker Producción...${NC}"
+docker compose -f docker-compose.prod.yml exec frontend nginx -s reload || docker compose -f docker-compose.prod.yml restart frontend
 
 echo -e "\n${GREEN}=====================================================${NC}"
 echo -e "${GREEN} ¡Certificado SSL activado correctamente!${NC}"

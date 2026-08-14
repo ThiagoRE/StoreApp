@@ -9,7 +9,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-c2m_pass123}
       POSTGRES_DB: ${POSTGRES_DB:-c2m_db}
     ports:
-      - "127.0.0.1:5432:5432"
+      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./init_db:/docker-entrypoint-initdb.d
@@ -25,7 +25,7 @@ services:
     container_name: c2m_mongodb
     restart: always
     ports:
-      - "127.0.0.1:27017:27017"
+      - "27017:27017"
     volumes:
       - mongo_data:/data/db
     healthcheck:
@@ -46,7 +46,7 @@ services:
       - DISABLE_SECURITY_PLUGIN=true
       - OPENSEARCH_JAVA_OPTS=-Xms256m -Xmx256m
     ports:
-      - "127.0.0.1:9200:9200"
+      - "9200:9200"
     volumes:
       - opensearch_data:/usr/share/opensearch/data
 
@@ -68,7 +68,7 @@ services:
       - CDN_STORAGE_PATH=/app/cdn_uploads
       - CDN_BASE_URL=/cdn/uploads
     ports:
-      - "127.0.0.1:8000:8000"
+      - "8000:8000"
     volumes:
       - ./backend/cdn_uploads:/app/cdn_uploads
     depends_on:
@@ -76,7 +76,7 @@ services:
       - mongodb
       - opensearch
 
-  # Frontend Vue 3 + Proxy Reverso Nginx (HTTP + HTTPS SSL)
+  # Frontend Vue 3 + Proxy Reverso Nginx (Entorno Local HTTP)
   frontend:
     build:
       context: ./frontend
@@ -85,10 +85,6 @@ services:
     restart: always
     ports:
       - "80:80"
-      - "443:443"
-    volumes:
-      - /etc/letsencrypt:/etc/letsencrypt:ro
-      - /var/www/certbot:/var/www/certbot:ro
     depends_on:
       - backend
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # ==============================================================================
-# Script de Despliegue Automatizado para VPS Hostinger (Docker & Docker Compose)
+# Script de Despliegue Automatizado para VPS Hostinger (Producción)
 # Proyecto: Startup E-Commerce C2M Colombia
 # ==============================================================================
 
@@ -14,7 +14,7 @@ RED='\033[0;31m'
 NC='\033[0m' # No Color
 
 echo -e "${CYAN}=====================================================${NC}"
-echo -e "${CYAN} Iniciando Despliegue de Proyecto C2M en VPS Hostinger${NC}"
+echo -e "${CYAN} Iniciando Despliegue de Producción en VPS Hostinger ${NC}"
 echo -e "${CYAN}=====================================================${NC}"
 
 # 1. Configuración del Kernel de Linux para OpenSearch
@@ -53,15 +53,15 @@ fi
 
 COMPOSE_CMD=""
 if docker compose version &> /dev/null; then
-    COMPOSE_CMD="docker compose"
+    COMPOSE_CMD="docker compose -f docker-compose.prod.yml"
 elif command -v docker-compose &> /dev/null; then
-    COMPOSE_CMD="docker-compose"
+    COMPOSE_CMD="docker-compose -f docker-compose.prod.yml"
 else
     echo -e "${RED}Error: Docker Compose no está instalado.${NC}"
     echo "Instálalo vía plugin 'docker-compose-plugin' o binario docker-compose."
     exit 1
 fi
-echo -e "${GREEN}✓ Usando comando Docker Compose: $COMPOSE_CMD${NC}"
+echo -e "${GREEN}✓ Usando comando Docker Compose Producción: $COMPOSE_CMD${NC}"
 
 # 4. Verificación de Variables de Entorno (.env)
 echo -e "\n${YELLOW}[4/6] Verificando archivo de entorno (.env)...${NC}"
@@ -78,8 +78,8 @@ else
     echo -e "${GREEN}✓ Archivo .env presente.${NC}"
 fi
 
-# 5. Construcción y Levantamiento de Contenedores
-echo -e "\n${YELLOW}[5/6] Desplegando servicios con Docker Compose...${NC}"
+# 5. Construcción y Levantamiento de Contenedores de Producción
+echo -e "\n${YELLOW}[5/6] Desplegando servicios con docker-compose.prod.yml...${NC}"
 $COMPOSE_CMD down --remove-orphans || true
 $COMPOSE_CMD up -d --build
 
@@ -88,12 +88,10 @@ echo -e "\n${YELLOW}[6/6] Esperando a que los servicios inicien...${NC}"
 sleep 5
 
 echo -e "\n${CYAN}=====================================================${NC}"
-echo -e "${GREEN} Estado de los Contenedores:${NC}"
+echo -e "${GREEN} Estado de los Contenedores de Producción:${NC}"
 echo -e "${CYAN}=====================================================${NC}"
 $COMPOSE_CMD ps
 
 echo -e "\n${GREEN}=====================================================${NC}"
-echo -e "${GREEN} Despliegue finalizado exitosamente.${NC}"
-echo -e "${GREEN} El sitio web está sirviendo en: http://<TU_IP_VPS_HOSTINGER>${NC}"
-echo -e "${GREEN} API Docs disponible en: http://<TU_IP_VPS_HOSTINGER>/api/docs${NC}"
+echo -e "${GREEN} Despliegue de producción finalizado exitosamente.${NC}"
 echo -e "${GREEN}=====================================================${NC}"

@@ -42,11 +42,131 @@ import {
 import { useWebSocket } from '@/composables/useWebSocket';
 
 export const useStoreApp = defineStore('storeApp', () => {
+  const initialWorkshopsList: Store[] = [
+    {
+      id: 's1',
+      nit: '901234567-1',
+      razonSocial: 'Confecciones Medellín S.A.S',
+      brandName: 'Taller Medellín 01',
+      brandLogo: '/cdn/uploads/logo_taller_medellin.webp',
+      slogan: 'Moda Sostenible y Alta Densidad Medellín',
+      direccion: 'Calle 10 # 43A-20',
+      telefono: '6044445566',
+      email: 'contacto@tallermedellin.co',
+      city: 'Medellín',
+      department: 'Antioquia',
+      installedCapacity: 8000,
+      qualityScore: 4.9,
+      esgScore: 96.5,
+      isSponsored: true,
+      sponsorPriority: 100,
+      sponsorTier: 'DIAMOND'
+    },
+    {
+      id: 's2',
+      nit: '900876543-2',
+      razonSocial: 'Textiles del Valle C2M S.A.S',
+      brandName: 'Confecciones Cali',
+      brandLogo: '/cdn/uploads/logo_confecciones_cali.webp',
+      slogan: 'Frescura & Textil Vallecaucano',
+      direccion: 'Carrera 1 # 24-50',
+      telefono: '6023334455',
+      email: 'info@textilesvalle.co',
+      city: 'Cali',
+      department: 'Valle del Cauca',
+      installedCapacity: 6500,
+      qualityScore: 4.8,
+      esgScore: 94.0,
+      isSponsored: true,
+      sponsorPriority: 85,
+      sponsorTier: 'GOLD'
+    },
+    {
+      id: 's3',
+      nit: '901555777-3',
+      razonSocial: 'Creaciones Capitalinas S.A.S',
+      brandName: 'Creaciones Bogotá',
+      brandLogo: '/cdn/uploads/logo_creaciones_bogota.webp',
+      slogan: 'Diseño Urbano & Abrigos de Capital',
+      direccion: 'Calle 72 # 11-40',
+      telefono: '6017778899',
+      email: 'contacto@creacionesbogota.com',
+      city: 'Bogotá D.C.',
+      department: 'Cundinamarca',
+      installedCapacity: 7200,
+      qualityScore: 4.7,
+      esgScore: 92.5,
+      isSponsored: true,
+      sponsorPriority: 70,
+      sponsorTier: 'SILVER'
+    },
+    {
+      id: 's4',
+      nit: '901888999-4',
+      razonSocial: 'Industrias de Calzado Bucaramanga S.A.',
+      brandName: 'Calzado Bucaramanga',
+      brandLogo: '/cdn/uploads/logo_calzado_bucaramanga.webp',
+      slogan: 'Tradición y Cuero Santandereano',
+      direccion: 'Carrera 15 # 33-10',
+      telefono: '6076543210',
+      email: 'ventas@calzadobucaramanga.co',
+      city: 'Bucaramanga',
+      department: 'Santander',
+      installedCapacity: 5000,
+      qualityScore: 4.9,
+      esgScore: 95.0,
+      isSponsored: true,
+      sponsorPriority: 60,
+      sponsorTier: 'BRONZE'
+    },
+    {
+      id: 's5',
+      nit: '901333222-5',
+      razonSocial: 'Diseño Caribeño Barranquilla S.A.S',
+      brandName: 'Moda Caribe',
+      brandLogo: '/cdn/uploads/logo_moda_caribe.webp',
+      slogan: 'Estilo Costeño & Colores del Caribe',
+      direccion: 'Calle 84 # 51B-05',
+      telefono: '6053609090',
+      email: 'hola@modacaribe.co',
+      city: 'Barranquilla',
+      department: 'Atlántico',
+      installedCapacity: 4500,
+      qualityScore: 4.6,
+      esgScore: 90.0,
+      isSponsored: true,
+      sponsorPriority: 50,
+      sponsorTier: 'BRONZE'
+    },
+    {
+      id: 's6',
+      nit: '901444111-6',
+      razonSocial: 'Tejidos Artesanales Pereira S.A.S',
+      brandName: 'Tejidos Pereira',
+      brandLogo: '/cdn/uploads/logo_tejidos_pereira.webp',
+      slogan: 'Artesanía y Hilados del Eje Cafetero',
+      direccion: 'Avenida 30 de Agosto # 45-12',
+      telefono: '6063251122',
+      email: 'contacto@tejidospereira.co',
+      city: 'Pereira',
+      department: 'Risaralda',
+      installedCapacity: 3000,
+      qualityScore: 4.5,
+      esgScore: 89.0,
+      isSponsored: false,
+      sponsorPriority: 0,
+      sponsorTier: 'FREE'
+    }
+  ];
+
   // State
   const products = ref<Product[]>([]);
-  const workshops = ref<Store[]>([]);
-  const sponsoredStores = ref<Store[]>([]);
-  const selectedStore = ref<Store | null>(null);
+  const workshops = ref<Store[]>(initialWorkshopsList);
+  const sponsoredStores = ref<Store[]>(
+    initialWorkshopsList
+      .filter(w => w.isSponsored)
+      .sort((a, b) => ((b.sponsorPriority || 0) - (a.sponsorPriority || 0)))
+  );
   const storeSortOption = ref<string>('default');
   const selectedSubcategory = ref<string>('');
   const reviews = ref<Review[]>([]);
@@ -1138,7 +1258,6 @@ export const useStoreApp = defineStore('storeApp', () => {
     products,
     workshops,
     sponsoredStores,
-    selectedStore,
     storeSortOption,
     selectedSubcategory,
     reviews,

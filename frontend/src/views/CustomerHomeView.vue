@@ -107,10 +107,7 @@
                 v-for="store in sponsoredStores"
                 :key="store.id || store.brandName"
                 @click="onSelectStore(store)"
-                :class="[
-                  'flex flex-col items-center gap-1 group cursor-pointer select-none relative p-1.5 rounded-2xl transition-all duration-300',
-                  storeApp.selectedStore?.brandName === store.brandName ? 'bg-amber-100/70 border border-amber-400 scale-105 shadow-sm' : 'hover:scale-105'
-                ]"
+                class="flex flex-col items-center gap-1 group cursor-pointer select-none relative p-1.5 rounded-2xl transition-all duration-300 hover:scale-105"
               >
                 <!-- Outer ring with tier color -->
                 <div :class="[
@@ -140,78 +137,6 @@
           </div>
         </div>
       </Transition>
-    </div>
-
-    <!-- Store Summary Card (Información Resumida de la Tienda Seleccionada) -->
-    <div v-if="storeApp.selectedStore" class="w-full max-w-2xl bg-gradient-to-br from-amber-500/10 via-white to-zinc-50 border border-amber-300 rounded-2xl p-3.5 shadow-sm space-y-2 relative transition-all">
-      <button 
-        @click="storeApp.selectedStore = null"
-        class="absolute top-3 right-3 text-zinc-400 hover:text-zinc-700 p-1 rounded-full hover:bg-zinc-100 transition-colors cursor-pointer"
-        title="Deseleccionar tienda"
-      >
-        <X class="w-4 h-4" />
-      </button>
-
-      <div class="flex items-start gap-3">
-        <div class="w-12 h-12 rounded-full bg-zinc-900 border-2 border-amber-400 text-white flex items-center justify-center shrink-0 shadow overflow-hidden">
-          <img v-if="storeApp.selectedStore.brandLogo" :src="storeApp.selectedStore.brandLogo" :alt="storeApp.selectedStore.brandName" class="w-full h-full object-cover" />
-          <span v-else class="text-sm font-black text-amber-300 uppercase">
-            {{ storeApp.selectedStore.brandName.substring(0, 3) }}
-          </span>
-        </div>
-
-        <div class="space-y-0.5 text-left flex-1">
-          <div class="flex items-center gap-2 flex-wrap">
-            <h3 class="text-sm font-black text-zinc-900 uppercase tracking-tight">
-              {{ storeApp.selectedStore.brandName }}
-            </h3>
-            <span :class="['text-[8px] font-black uppercase px-2 py-0.5 rounded-full border shadow-2xs', getTierBadgeClass(storeApp.selectedStore.sponsorTier)]">
-              TIENDA PATROCINADA {{ storeApp.selectedStore.sponsorTier }}
-            </span>
-          </div>
-
-          <p class="text-[10px] text-zinc-600 font-medium italic">
-            "{{ storeApp.selectedStore.slogan || 'Taller Afiliado C2M Colombia' }}"
-          </p>
-
-          <div class="flex items-center gap-3 text-[9px] text-zinc-500 font-bold pt-0.5 flex-wrap">
-            <span class="flex items-center gap-1 text-zinc-700">
-              <MapPin class="w-3 h-3 text-amber-600" />
-              {{ storeApp.selectedStore.city || 'Medellín' }}, {{ storeApp.selectedStore.department || 'Antioquia' }}
-            </span>
-            <span class="flex items-center gap-1 text-amber-700">
-              <Star class="w-3 h-3 text-amber-500 fill-amber-400" />
-              {{ storeApp.selectedStore.qualityScore || 4.9 }} / 5.0
-            </span>
-            <span class="flex items-center gap-1 text-emerald-700">
-              <ShieldCheck class="w-3 h-3 text-emerald-600" />
-              ESG {{ storeApp.selectedStore.esgScore || 95.0 }}%
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div class="flex items-center justify-between pt-1 border-t border-amber-200/60 flex-wrap gap-2">
-        <span class="text-[9px] text-zinc-500 font-bold">
-          Mostrando catálogo oficial de esta tienda
-        </span>
-        <div class="flex items-center gap-1.5">
-          <button 
-            @click="goToStoreProfile(storeApp.selectedStore)"
-            class="inline-flex items-center gap-1 px-3 py-1 bg-amber-500 hover:bg-amber-600 text-zinc-950 rounded-full text-[9px] font-black uppercase tracking-wider transition-all cursor-pointer shadow-xs"
-          >
-            <span>Ir a la Tienda</span>
-            <StoreIcon class="w-3 h-3" />
-          </button>
-          <button 
-            @click="showStoreModal = true"
-            class="inline-flex items-center gap-1 px-3 py-1 bg-zinc-900 hover:bg-zinc-800 text-white rounded-full text-[9px] font-black uppercase tracking-wider transition-all cursor-pointer shadow-xs"
-          >
-            <span>Info Detallada</span>
-            <ExternalLink class="w-2.5 h-2.5" />
-          </button>
-        </div>
-      </div>
     </div>
 
     <!-- Store Products Controls (Ordenamiento por Precio/Fecha y Filtros por Subcategoría) -->
@@ -265,10 +190,10 @@
     <!-- TENDENCIAS Header -->
     <div class="text-center space-y-0.5">
       <h1 class="text-xs sm:text-sm font-black tracking-wider text-zinc-900 uppercase">
-        {{ storeApp.selectedStore ? `PRODUCTOS DE ${storeApp.selectedStore.brandName.toUpperCase()}` : 'CATÁLOGO DE PRODUCTOS' }}
+        CATÁLOGO DE PRODUCTOS
       </h1>
       <p class="text-zinc-500 text-[8px] sm:text-[9px] font-medium max-w-xs mx-auto">
-        {{ storeApp.selectedStore ? 'Explora las mejores ofertas y prendas producidas directamente por esta tienda.' : 'Explora productos de nuestras tiendas oficiales patrocinadas.' }}
+        Explora productos de nuestras tiendas oficiales patrocinadas.
       </p>
     </div>
 
@@ -322,102 +247,6 @@
       </div>
     </div>
 
-    <!-- Modal de Información Detallada de la Tienda -->
-    <Transition name="fade">
-      <div v-if="showStoreModal && storeApp.selectedStore" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-        <div class="bg-white border border-zinc-200 rounded-3xl p-6 max-w-lg w-full space-y-4 shadow-2xl relative animate-in fade-in zoom-in duration-200">
-          <button 
-            @click="showStoreModal = false"
-            class="absolute top-4 right-4 text-zinc-400 hover:text-zinc-800 p-1.5 rounded-full hover:bg-zinc-100 cursor-pointer"
-          >
-            <X class="w-5 h-5" />
-          </button>
-
-          <div class="flex items-center gap-3 border-b border-zinc-150 pb-4">
-            <div class="w-14 h-14 rounded-full bg-zinc-900 text-white border-2 border-amber-400 flex items-center justify-center overflow-hidden shrink-0">
-              <img v-if="storeApp.selectedStore.brandLogo" :src="storeApp.selectedStore.brandLogo" :alt="storeApp.selectedStore.brandName" class="w-full h-full object-cover" />
-              <span v-else class="text-base font-black text-amber-300 uppercase">
-                {{ storeApp.selectedStore.brandName.substring(0, 3) }}
-              </span>
-            </div>
-            <div>
-              <div class="flex items-center gap-2">
-                <h2 class="text-base font-black text-zinc-900 uppercase">
-                  {{ storeApp.selectedStore.brandName }}
-                </h2>
-                <span :class="['text-[8px] font-black uppercase px-2 py-0.5 rounded-full border', getTierBadgeClass(storeApp.selectedStore.sponsorTier)]">
-                  {{ storeApp.selectedStore.sponsorTier }}
-                </span>
-              </div>
-              <p class="text-xs text-zinc-500 font-medium italic">
-                {{ storeApp.selectedStore.slogan || 'Taller Afiliado C2M Colombia' }}
-              </p>
-            </div>
-          </div>
-
-          <!-- Especificaciones Técnicas y de Negocio de la Tienda -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div class="p-3 bg-zinc-50 border border-zinc-150 rounded-xl space-y-1">
-              <span class="text-[9px] font-black text-zinc-400 uppercase tracking-wider block">Razón Social</span>
-              <p class="font-bold text-zinc-800">{{ storeApp.selectedStore.razonSocial }}</p>
-            </div>
-
-            <div class="p-3 bg-zinc-50 border border-zinc-150 rounded-xl space-y-1">
-              <span class="text-[9px] font-black text-zinc-400 uppercase tracking-wider block">NIT / Identificación</span>
-              <p class="font-bold text-zinc-800">{{ storeApp.selectedStore.nit }}</p>
-            </div>
-
-            <div class="p-3 bg-zinc-50 border border-zinc-150 rounded-xl space-y-1">
-              <span class="text-[9px] font-black text-zinc-400 uppercase tracking-wider block">Ubicación</span>
-              <p class="font-bold text-zinc-800 flex items-center gap-1">
-                <MapPin class="w-3.5 h-3.5 text-amber-600" />
-                {{ storeApp.selectedStore.direccion }}, {{ storeApp.selectedStore.city }} ({{ storeApp.selectedStore.department }})
-              </p>
-            </div>
-
-            <div class="p-3 bg-zinc-50 border border-zinc-150 rounded-xl space-y-1">
-              <span class="text-[9px] font-black text-zinc-400 uppercase tracking-wider block">Contacto</span>
-              <p class="font-bold text-zinc-800 flex items-center gap-1">
-                <Phone class="w-3.5 h-3.5 text-blue-600" />
-                {{ storeApp.selectedStore.telefono }}
-              </p>
-            </div>
-
-            <div class="p-3 bg-zinc-50 border border-zinc-150 rounded-xl space-y-1">
-              <span class="text-[9px] font-black text-zinc-400 uppercase tracking-wider block">Correo Oficial</span>
-              <p class="font-bold text-zinc-800 flex items-center gap-1 truncate">
-                <Mail class="w-3.5 h-3.5 text-rose-600" />
-                {{ storeApp.selectedStore.email }}
-              </p>
-            </div>
-
-            <div class="p-3 bg-zinc-50 border border-zinc-150 rounded-xl space-y-1">
-              <span class="text-[9px] font-black text-zinc-400 uppercase tracking-wider block">Capacidad Instalada</span>
-              <p class="font-bold text-zinc-800 flex items-center gap-1">
-                <Building2 class="w-3.5 h-3.5 text-purple-600" />
-                {{ (storeApp.selectedStore.installedCapacity || 5000).toLocaleString() }} unidades/mes
-              </p>
-            </div>
-          </div>
-
-          <div class="pt-2 flex gap-2">
-            <button 
-              @click="goToStoreProfile(storeApp.selectedStore); showStoreModal = false;"
-              class="flex-1 py-2.5 bg-amber-500 hover:bg-amber-600 text-zinc-950 rounded-xl font-black text-xs uppercase tracking-widest cursor-pointer shadow flex items-center justify-center gap-2"
-            >
-              <span>Ver Catálogo Completo</span>
-              <ExternalLink class="w-3.5 h-3.5" />
-            </button>
-            <button 
-              @click="showStoreModal = false"
-              class="py-2.5 px-4 bg-zinc-200 hover:bg-zinc-300 text-zinc-800 rounded-xl font-black text-xs uppercase tracking-widest cursor-pointer shadow-2xs"
-            >
-              Cerrar
-            </button>
-          </div>
-        </div>
-      </div>
-    </Transition>
   </div>
 </template>
 
@@ -430,9 +259,7 @@ import HechoEnColombiaSeal from '@/components/HechoEnColombiaSeal.vue';
 import ImportadoSeal from '@/components/ImportadoSeal.vue';
 import { 
   Shirt, Home as HomeIcon, Sparkles, ShoppingCart, Trophy, Cpu, 
-  ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Star, ShieldCheck, 
-  MapPin, Building2, Phone, Mail, Filter, ArrowUpDown, X, ExternalLink, Crown,
-  Store as StoreIcon
+  ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Filter, ArrowUpDown, Crown
 } from 'lucide-vue-next';
 import type { Category, Product, Store } from '@/types';
 
@@ -441,7 +268,6 @@ const storeApp = useStoreApp();
 
 const currentSlide = ref(0);
 const showBrands = ref(true);
-const showStoreModal = ref(false);
 const sortOption = ref<string>('default');
 const selectedSubcategory = ref<string>('');
 let timer: any = null;
@@ -541,12 +367,7 @@ const getStoreShortName = (storeId: string) => {
 };
 
 const availableSubcategories = computed(() => {
-  let list = storeApp.products;
-  if (storeApp.selectedStore) {
-    const sName = storeApp.selectedStore.brandName.toLowerCase();
-    list = list.filter(p => p.storeId.toLowerCase().includes(sName) || p.storeId === storeApp.selectedStore?.id);
-  }
-  const set = new Set(list.map(p => p.type).filter(Boolean));
+  const set = new Set(storeApp.products.map(p => p.type).filter(Boolean));
   return Array.from(set);
 });
 
@@ -559,14 +380,8 @@ const onSelectStoreId = (storeId: string) => {
   router.push({ name: 'store-detail', params: { id: storeId } });
 };
 
-const goToStoreProfile = (store: Store) => {
-  const storeId = store.id || store.brandName;
-  router.push({ name: 'store-detail', params: { id: storeId } });
-};
-
 const clearFilters = () => {
   storeApp.searchQuery = '';
-  storeApp.selectedStore = null;
   selectedSubcategory.value = '';
   sortOption.value = 'default';
 };
@@ -574,17 +389,7 @@ const clearFilters = () => {
 const filteredProducts = computed(() => {
   let result = [...storeApp.products];
 
-  // 1. Filter by selected store if any
-  if (storeApp.selectedStore) {
-    const sName = storeApp.selectedStore.brandName.toLowerCase();
-    result = result.filter(p => 
-      p.storeId.toLowerCase().includes(sName) || 
-      p.storeId === storeApp.selectedStore?.id ||
-      p.storeId === storeApp.selectedStore?.brandName
-    );
-  }
-
-  // 2. Filter by search query
+  // 1. Filter by search query
   const query = storeApp.searchQuery.toLowerCase().trim();
   if (query) {
     const isOfferQuery = ['oferta', 'ofertas', 'descuento', 'descuentos', 'rebaja', 'rebajas', 'promo', 'promocion', 'promociones', 'sale', 'off'].some(k => query.includes(k));
@@ -600,12 +405,12 @@ const filteredProducts = computed(() => {
     });
   }
 
-  // 3. Filter by subcategory
+  // 2. Filter by subcategory
   if (selectedSubcategory.value) {
     result = result.filter(p => p.type === selectedSubcategory.value);
   }
 
-  // 4. Sort products
+  // 3. Sort products
   if (sortOption.value === 'price_asc') {
     result.sort((a, b) => a.discountedPrice - b.discountedPrice);
   } else if (sortOption.value === 'price_desc') {
