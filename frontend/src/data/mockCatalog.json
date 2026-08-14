@@ -1,0 +1,158 @@
+{
+  "initialReviews": [
+    {
+      "id": "rev-1",
+      "productId": "1",
+      "customerName": "Juan Pérez",
+      "rating": 5,
+      "comment": "La camiseta oversize es espectacular. Súper cómoda y el algodón se siente de excelente calidad.",
+      "date": "10 de mayo, 2026"
+    },
+    {
+      "id": "rev-2",
+      "productId": "1",
+      "customerName": "Carolina Gómez",
+      "rating": 4,
+      "comment": "Me gustó mucho el corte, es bastante amplio tal como se describe. Quedaría perfecto si viniera en más colores.",
+      "date": "12 de mayo, 2026"
+    },
+    {
+      "id": "rev-3",
+      "productId": "2",
+      "customerName": "Andrés Felipe",
+      "rating": 5,
+      "comment": "La lámpara minimalista le dio un toque increíble a mi sala. Diseño sobrio y elegante.",
+      "date": "18 de mayo, 2026"
+    },
+    {
+      "id": "rev-4",
+      "productId": "3",
+      "customerName": "María José",
+      "rating": 5,
+      "comment": "¡El sérum es genial! Llevo una semana usándolo y mi piel se siente mucho más hidratada y tersa.",
+      "date": "15 de mayo, 2026"
+    }
+  ],
+  "mockProducts": [
+    {
+      "id": "1",
+      "storeId": "s1",
+      "category": "Ropa",
+      "type": "Camiseta",
+      "description": "Camiseta Oversize Algodón Orgánico",
+      "colors": ["Negro"],
+      "price": 85000,
+      "discount": 15,
+      "discountedPrice": 72250,
+      "warehouse": "Bodega Venta",
+      "hechoEnColombia": true,
+      "images": ["/cdn/uploads/prod_1.jpg"],
+      "sizes": [
+        { "id": "s1", "size": "S", "stock": 10 },
+        { "id": "s2", "size": "M", "stock": 15 },
+        { "id": "s3", "size": "L", "stock": 0 }
+      ]
+    },
+    {
+      "id": "2",
+      "storeId": "s1",
+      "category": "Hogar",
+      "type": "Decoración",
+      "description": "Lámpara Minimalista de Cerámica",
+      "colors": ["Blanco"],
+      "price": 150000,
+      "discount": 0,
+      "discountedPrice": 150000,
+      "warehouse": "Bodega Venta",
+      "images": ["/cdn/uploads/prod_2.jpg"],
+      "sizes": [{ "id": "s4", "size": "Única", "stock": 5 }]
+    },
+    {
+      "id": "3",
+      "storeId": "s1",
+      "category": "Cuidado Personal",
+      "type": "Skin Care",
+      "description": "Sérum Facial Ácido Hialurónico",
+      "colors": ["Transparente"],
+      "price": 65000,
+      "discount": 20,
+      "discountedPrice": 52000,
+      "warehouse": "Bodega Venta",
+      "importado": true,
+      "images": ["/cdn/uploads/prod_3.jpg"],
+      "sizes": [{ "id": "s5", "size": "50ml", "stock": 20 }]
+    },
+    {
+      "id": "4",
+      "storeId": "s1",
+      "category": "Ropa",
+      "type": "Chaqueta",
+      "description": "Chaqueta Denim Vintage",
+      "colors": ["Azul"],
+      "price": 180000,
+      "discount": 10,
+      "discountedPrice": 162000,
+      "warehouse": "Bodega Outlet",
+      "hechoEnColombia": true,
+      "images": ["/cdn/uploads/prod_4.jpg"],
+      "sizes": [
+        { "id": "s6", "size": "M", "stock": 3 },
+        { "id": "s7", "size": "L", "stock": 2 }
+      ]
+    },
+    {
+      "id": "5",
+      "storeId": "s2",
+      "category": "Deportes",
+      "type": "Calzado",
+      "description": "Zapatillas de Running Pro",
+      "colors": ["Naranja"],
+      "price": 320000,
+      "discount": 0,
+      "discountedPrice": 320000,
+      "warehouse": "Bodega Venta",
+      "importado": true,
+      "images": ["/cdn/uploads/prod_5.jpg"],
+      "sizes": [{ "id": "s8", "size": "42", "stock": 8 }]
+    },
+    {
+      "id": "6",
+      "storeId": "s3",
+      "category": "Tecnología",
+      "type": "Audio",
+      "description": "Audífonos Noise Cancelling",
+      "colors": ["Gris"],
+      "price": 850000,
+      "discount": 15,
+      "discountedPrice": 722500,
+      "warehouse": "Bodega Venta",
+      "importado": true,
+      "images": ["/cdn/uploads/prod_6.jpg"],
+      "sizes": [{ "id": "s9", "size": "Única", "stock": 12 }]
+    }
+  ],
+  "initialCustomer": {
+    "id": "c1",
+    "name": "Juan Pérez",
+    "docType": "CC",
+    "docNumber": "10203040",
+    "email": "juan@example.com",
+    "phone": "3001234567",
+    "addresses": [
+      { "id": "addr-1", "label": "Casa", "address": "Carrera 43A #1-50, Medellín", "isDefaultShipping": true }
+    ]
+  },
+  "fallbackOrders": [
+    {
+      "id": "ORD-011",
+      "customerName": "Juan Pérez",
+      "customerEmail": "juan@example.com",
+      "date": "2026-08-08",
+      "items": [
+        { "productId": "1", "description": "Camiseta Oversize Algodón Orgánico", "size": "M", "quantity": 1, "price": 72250 }
+      ],
+      "total": 72250,
+      "status": "Despachado"
+    }
+  ]
+}

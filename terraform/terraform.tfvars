@@ -1,0 +1,7 @@
+aws_primary_region     = "us-east-1"
+environment            = "production"
+vpc_cidr               = "10.0.0.0/16"
+local_zone_bogota_cidr = "10.0.1.0/24"
+primary_region_a_cidr  = "10.0.10.0/24"
+primary_region_b_cidr  = "10.0.20.0/24"
+instance_type_local_zone = "t3.medium"

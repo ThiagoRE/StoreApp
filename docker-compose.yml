@@ -1,0 +1,109 @@
+services:
+  # Base de Datos Relacional PostgreSQL 16
+  postgres:
+    image: postgres:16-alpine
+    container_name: c2m_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-c2m_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-c2m_pass123}
+      POSTGRES_DB: ${POSTGRES_DB:-c2m_db}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init_db:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-c2m_user} -d ${POSTGRES_DB:-c2m_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Base de Datos Documental MongoDB 7.0
+  mongodb:
+    image: mongo:7.0
+    container_name: c2m_mongodb
+    restart: always
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Motor de Búsqueda Vectorial OpenSearch 2.x (K-NN)
+  opensearch:
+    image: opensearchproject/opensearch:2.11.1
+    container_name: c2m_opensearch
+    restart: always
+    environment:
+      - cluster.name=c2m-cluster
+      - node.name=opensearch-node1
+      - discovery.type=single-node
+      - DISABLE_SECURITY_PLUGIN=true
+      - OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m
+    ports:
+      - "127.0.0.1:9200:9200"
+    volumes:
+      - opensearch_data:/usr/share/opensearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -f http://localhost:9200/_cat/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # API Middleware Python MVC (FastAPI)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: c2m_backend_python
+    restart: always
+    env_file:
+      - .env
+    environment:
+      - POSTGRES_SERVER=postgres
+      - POSTGRES_PORT=5432
+      - MONGO_URI=mongodb://mongodb:27017
+      - OPENSEARCH_HOST=opensearch
+      - OPENSEARCH_PORT=9200
+      - CDN_STORAGE_PATH=/app/cdn_uploads
+      - CDN_BASE_URL=/cdn/uploads
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./backend/cdn_uploads:/app/cdn_uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      opensearch:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Frontend Vue 3 + Proxy Reverso Nginx
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: c2m_frontend_vue
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  mongo_data:
+  opensearch_data:
+  cdn_storage:

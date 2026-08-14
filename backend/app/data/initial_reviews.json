@@ -1,0 +1,30 @@
+[
+  {
+    "productId": "1",
+    "customerName": "Juan Pérez",
+    "rating": 5,
+    "comment": "La camiseta oversize es espectacular. Súper cómoda y el algodón se siente de excelente calidad.",
+    "date": "10 de mayo, 2026"
+  },
+  {
+    "productId": "1",
+    "customerName": "Carolina Gómez",
+    "rating": 4,
+    "comment": "Me gustó mucho el corte, es bastante amplio tal como se describe. Quedaría perfecto si viniera en más colores.",
+    "date": "12 de mayo, 2026"
+  },
+  {
+    "productId": "2",
+    "customerName": "Andrés Felipe",
+    "rating": 5,
+    "comment": "La lámpara minimalista le dio un toque increíble a mi sala. Diseño sobrio y elegante.",
+    "date": "18 de mayo, 2026"
+  },
+  {
+    "productId": "3",
+    "customerName": "María José",
+    "rating": 5,
+    "comment": "¡El sérum es genial! Llevo una semana usándolo y mi piel se siente mucho más hidratada y tersa.",
+    "date": "15 de mayo, 2026"
+  }
+]

@@ -1,0 +1,10 @@
+[
+  {
+    "title": "Ofertas de Temporada",
+    "description": "Hasta 50% de descuento en artículos seleccionados de Hogar y Ropa.",
+    "discountTag": "HASTA 50% OFF",
+    "categoryTarget": "all",
+    "buttonText": "Ver Ofertas",
+    "active": true
+  }
+]

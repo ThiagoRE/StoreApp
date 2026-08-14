@@ -1,0 +1,26 @@
+[
+  {
+    "title": "NUEVAS TENDENCIAS C2M 2026",
+    "subtitle": "Envíos a todo Colombia • Directo de taller confeccionista",
+    "image": "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=800&q=80",
+    "tag": "OFERTAS",
+    "order": 1,
+    "active": true
+  },
+  {
+    "title": "MODA SOSTENIBLE & LOCAL",
+    "subtitle": "Prendas 100% Hecho en Colombia con telas certificadas",
+    "image": "https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?auto=format&fit=crop&w=800&q=80",
+    "tag": "HECHO EN COLOMBIA",
+    "order": 2,
+    "active": true
+  },
+  {
+    "title": "TECNOLOGÍA & DEPORTES PREMIUM",
+    "subtitle": "Artículos importados con garantía y despacho inmediato",
+    "image": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80",
+    "tag": "DESTACADO",
+    "order": 3,
+    "active": true
+  }
+]

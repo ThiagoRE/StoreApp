@@ -1,0 +1,19 @@
+name = "c2m-edge-worker-colombia"
+main = "edge_worker.js"
+compatibility_date = "2026-08-01"
+
+[site]
+bucket = "../frontend/dist"
+
+[vars]
+RATE_LIMIT_MAX_REQUESTS = "120"
+RATE_LIMIT_WINDOW_MS = "60000"
+EDGE_LOCATION_NAME = "Cloudflare-Bogota-PoP149"
+EDGE_NODE_NAME = "Cloudflare-Workers-Colombia"
+
+[env.production]
+name = "c2m-edge-worker-prod"
+route = { pattern = "c2m-fashion.co/*", zone_name = "c2m-fashion.co" }
+
+[build]
+command = "npm run build --prefix ../frontend"

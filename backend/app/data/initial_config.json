@@ -1,0 +1,64 @@
+{
+  "siteConfig": {
+    "appName": "StoreApp",
+    "projectTitle": "Plataforma E-Commerce C2M Colombia",
+    "supportEmail": "soporte@storeapp.com",
+    "supportPhone": "+57 300 000 0000",
+    "location": "Bogotá, Colombia",
+    "copyright": "© 2026 StoreApp. Todos los derechos reservados."
+  },
+  "catalogOptions": {
+    "colorPalette": [
+      { "name": "Negro", "hex": "#000000" },
+      { "name": "Blanco", "hex": "#FFFFFF" },
+      { "name": "Gris", "hex": "#808080" },
+      { "name": "Rojo", "hex": "#FF0000" },
+      { "name": "Azul", "hex": "#0000FF" },
+      { "name": "Verde", "hex": "#008000" },
+      { "name": "Amarillo", "hex": "#FFFF00" },
+      { "name": "Naranja", "hex": "#FFA500" },
+      { "name": "Rosa", "hex": "#FFC0CB" },
+      { "name": "Morado", "hex": "#800080" },
+      { "name": "Marrón", "hex": "#A52A2A" },
+      { "name": "Beige", "hex": "#F5F5DC" }
+    ],
+    "measurementsList": [
+      { "id": "pecho", "label": "Pecho" },
+      { "id": "cintura", "label": "Cintura" },
+      { "id": "cadera", "label": "Cadera" },
+      { "id": "largoBrazo", "label": "Largo Brazo" },
+      { "id": "anchoBrazo", "label": "Ancho Brazo" },
+      { "id": "largoPierna", "label": "Largo Pierna" },
+      { "id": "anchoPierna", "label": "Ancho Pierna" },
+      { "id": "tiro", "label": "Tiro" }
+    ],
+    "warehouses": [
+      {
+        "type": "Bodega Venta",
+        "iconName": "ShoppingBag",
+        "color": "bg-blue-500",
+        "description": "Productos listos para entrega inmediata y venta directa."
+      },
+      {
+        "type": "Bodega Preventa",
+        "iconName": "History",
+        "color": "bg-amber-500",
+        "description": "Artículos en proceso de fabricación o próximos a llegar."
+      },
+      {
+        "type": "Bodega Outlet",
+        "iconName": "Tag",
+        "color": "bg-emerald-500",
+        "description": "Productos de temporadas anteriores con precios especiales."
+      }
+    ],
+    "careTipsByCategory": {
+      "Ropa": "Lavar a máquina en agua fría con prendas del mismo color, ciclo suave, no secadora.",
+      "Hogar": "Limpiar con un paño seco o ligeramente húmedo de microfibra. No usar limpiadores abrasivos.",
+      "Cuidado Personal": "Conservar en un lugar fresco y seco, lejos de la luz solar directa. Cerrar bien la tapa.",
+      "Tecnología": "Evitar exposición al agua y polvo. Almacenar en su funda protectora acolchada tras el uso.",
+      "Deportes": "Limpiar suavemente tras la actividad física y secar a la sombra.",
+      "Default": "Manipular con cuidado y seguir pautas preventivas."
+    }
+  }
+}

@@ -1,0 +1,839 @@
+Arquitectura Tecnológica e
+Infraestructura de Sistemas para una
+Startup E-Commerce C2M de Escala
+Masiva en Colombia
+El establecimiento de una startup de comercio electrónico en Colombia basada en el modelo
+Consumer-to-Manufacturer (C2M) y Ultra-Fast Fashion —popularizado a nivel global por
+plataformas como Shein y Temu— requiere una transformación estructural de los sistemas
+informáticos tradicionales de e-commerce1. A diferencia de un portal minorista convencional
+que gestiona inventarios estáticos y cadenas de suministro lineales, una plataforma C2M actúa
+como un sistema operativo distribuido que conecta en tiempo real la demanda del consumidor
+final con la capacidad operativa de una red de talleres y fábricas locales1.
+Para el mercado colombiano, esta infraestructura debe responder a condiciones geográficas,
+logísticas, financieras y operativas particulares2. La industria textil y de manufactura local,
+concentrada en departamentos como Antioquia, Cundinamarca, Santander y Valle del Cauca,
+genera cerca del 24% del empleo manufacturero nacional, pero presenta retos significativos en
+materia de digitalización y trazabilidad5. La arquitectura técnica descrita a continuación abarca
+desde la capa de borde de ultra baja latencia hasta la digitalización de la base manufacturera
+local, garantizando alta disponibilidad, escalabilidad elástica y procesamiento analítico
+avanzado2.
+
+1. Estrategia de Infraestructura de Nube, Cómputo en
+el Borde y Redes (CDN)
+La experiencia del usuario en plataformas de comercio ultrapersonalizado exige tiempos de
+respuesta al sub-segundo2. Para minimizar la latencia de red en las principales zonas urbanas
+de Colombia (Bogotá, Medellín, Cali, Barranquilla y el Eje Cafetero), se establece una topología
+híbrida que combina regiones principales de nube con nodos de borde (Edge Computing)2.
+La infraestructura central reside en la región de Amazon Web Services ubicada en el Norte de
+Virginia (us-east-1), la cual se extiende de manera directa hacia la AWS Local Zone desplegada
+en Bogotá (us-east-1-bog-1a)9. Esta zona local aprovisiona servicios computacionales como
+Amazon EC2 y Amazon EKS en la capital colombiana, logrando tiempos de procesamiento con
+latencias de un solo dígito de milisegundo (<10 ms) para los usuarios finales y sistemas
+locales10. La interconexión entre la Local Zone y la región principal se gestiona mediante
+enlaces privados dedicados a través de AWS Direct Connect y AWS Transit Gateway,
+asegurando un canal redundante y de alta velocidad para la sincronización de datos9.
+En la capa perimetral, la plataforma despliega una red de entrega de contenidos (CDN) sobre la
+infraestructura global de Cloudflare, la cual opera centros de datos locales en Bogotá (centro
+
+#149) y Medellín8. A través de la tecnología Cloudflare Workers, se ejecuta lógica programable
+directamente en los nodos de borde2. Esta capa realiza la inspección WAF de tráfico malicioso,
+la mitigación de ataques DDoS, el almacenamiento en caché de contenido dinámico, la
+renderización de imágenes optimizadas y la ejecución de pruebas A/B en tiempo real2.
+Capa de
+Infraestructur
+a
+
+Tecnología /
+Componente
+
+Ubicación
+Física / Nodo
+
+Función
+Principal
+
+SLA / Métrica
+Objetivo
+
+Borde / Edge
+CDN
+
+Cloudflare
+Workers &
+WAF
+
+Bogotá /
+Medellín
+(PoPs)8
+
+Filtrado de
+tráfico DDoS,
+caché
+dinámico,
+renderizado de
+imágenes,
+pruebas A/B2
+
+Latencia de
+borde < 15 ms,
+Cache Hit
+Ratio > 95%2
+
+Cómputo
+Local
+
+AWS Local
+Zone
+(us-east-1-bog
+-1a)
+
+Bogotá,
+Colombia10
+
+Servidores
+backend
+sensibles a
+latencia (API
+Gateways,
+BFF), inferencia
+de
+recomendacio
+nes10
+
+Latencia
+computacional
+< 10 ms11
+
+Núcleo
+Transaccional
+
+AWS Primary
+Region
+(us-east-1)
+
+Norte de
+Virginia, EE.
+UU.10
+
+Orquestación
+pesada, base
+de datos
+analítica,
+entrenamiento
+de modelos de
+IA,
+procesamiento
+batch2
+
+Disponibilidad
+del sistema
+99.99%
+
+Interconexión
+
+AWS Direct
+Connect /
+Transit
+Gateway
+
+Red Privada
+Redundante9
+
+Enlace de alto
+ancho de
+banda entre la
+Local Zone y la
+
+Ancho de
+banda
+reservado y
+baja
+
+Región
+Principal9
+
+fluctuación
+(jitter)
+
+El procesamiento en el borde (Edge Computing) intercepta y procesa peticiones críticas como
+la autenticación de usuarios, la tokenización de sesiones, el enrutamiento geográfico y la
+optimización dinámica de imágenes WebP/AVIF en función del dispositivo y el ancho de banda
+detectado en las redes móviles colombianas (4G/5G).
+
+2. Arquitectura de Software de Microservicios y
+Persistencia Políglota
+El motor central de la plataforma está diseñado bajo el patrón de arquitectura de
+microservicios orientada a eventos (Event-Driven Microservices), orquestada mediante
+contenedores Docker gerenciados por Amazon Elastic Kubernetes Service (EKS)2. La
+arquitectura desacopla el comportamiento del portal web y la aplicación móvil mediante un
+patrón Backend-for-Frontend (BFF), canalizado a través de un API Gateway unificado en
+GraphQL y REST2.
+
+Stack Tecnológico Backend
+Para optimizar el uso de recursos computacionales según el tipo de carga, el backend se
+implementa de forma políglota2:
+●​ Node.js con TypeScript: Encargado de las APIs de entrada, la capa BFF y los servicios
+con alto volumen de operaciones I/O concurrentes, tales como la navegación del
+catálogo y la gestión del carrito de compras2.
+●​ Java (Spring Boot / Quarkus): Utilizado para el motor transaccional, gestión de pedidos,
+procesamiento de pagos y liquidación a proveedores, donde la rigurosidad tipológica y el
+aislamiento de transacciones bajo estándares ACID es crítico2.
+●​ Go (Golang): Implementado para microservicios de ultra baja latencia, agregación de
+registros de telemetría, ingesta de eventos e integración con servicios logísticos en
+tiempo real2.
+●​ Python (FastAPI / Ray): Utilizado para la ejecución de canalizaciones de datos,
+inferencia de modelos de aprendizaje automático, procesamiento de lenguaje natural
+(NLP) y visión por computadora2.
+
+Estrategia de Persistencia de Datos Políglota
+Un único sistema de base de datos no es capaz de atender eficientemente las demandas de
+alta concurrencia de lectura, consistencia estricta en transacciones financieras y la flexibilidad
+en los esquemas de datos del catálogo2. La sincronización entre los distintos motores de datos
+se realiza mediante un bus de eventos distribuido sobre Apache Kafka (Amazon MSK),
+aplicando el patrón Command Query Responsibility Segregation (CQRS)2.
+Modelo de
+
+Tecnología
+
+Tipo de
+
+Dominio
+
+Justificación
+
+Datos
+
+Seleccionada
+
+Consistencia
+
+Funcional
+
+Técnica
+
+Relacional
+(SQL)
+
+Amazon
+Aurora
+PostgreSQL
+
+Estricta (ACID)
+
+Libro mayor,
+pedidos,
+pagos,
+facturación e
+inventario
+comprometido
+
+Garantiza cero
+pérdidas de
+datos
+transaccionale
+s e integridad
+referencial en
+operaciones
+financieras2.
+
+2
+
+NoSQL
+(Document/K
+ey-Value)
+
+Amazon
+DynamoDB /
+MongoDB
+
+Eventual
+Controlada
+
+Catálogo
+dinámico de
+SKUs, carritos
+de compra,
+perfiles de
+usuario2
+
+Escalabilidad
+horizontal
+automática y
+esquema
+flexible para
+productos con
+múltiples
+atributos
+cambiantes2.
+
+Caché en
+Memoria
+
+Redis Cluster
+(ElastiCache)
+
+No Aplicable
+
+Sesiones de
+usuario,
+conteo de
+stock
+dinámico,
+tablas de
+clasificación
+de
+gamificación2
+
+Respuestas en
+microsegundo
+s para evitar la
+saturación de
+las bases de
+datos
+primarias en
+eventos de alto
+tráfico2.
+
+Búsqueda
+Vectorial y
+Texto
+
+Amazon
+OpenSearch
+Service
+
+Eventual
+
+Buscador
+dinámico de la
+app, filtros por
+imagen y
+texto2
+
+Capacidad de
+búsqueda
+semántica,
+aproximación
+tipográfica y
+emparejamient
+o por
+embeddings
+de visión por
+computadora2.
+
+3. Motores de Inteligencia Artificial, Subastas Inversas
+y Analítica C2M
+El núcleo predictivo del modelo C2M radica en la capacidad de transformar señales débiles de
+la demanda en órdenes de fabricación optimizadas antes de que se genere el inventario
+masivo1.
+
+Detección y Extracción de Tendencias Locales
+El módulo de minería de datos ejecuta rastreadores web (crawlers) y procesos de escucha
+social enfocados en las plataformas con mayor penetración en Colombia (TikTok, Instagram,
+Pinterest)1. El sistema utiliza modelos de Visión por Computadora (basados en redes
+convolucionales y transformers como CLIP) para extraer atributos visuales automáticos de las
+prendas virales: paletas de colores, tipos de corte, patrones de estampado y texturas2.
+Simultáneamente, algoritmos de Procesamiento de Lenguaje Natural (NLP) procesan
+comentarios y etiquetas locales para identificar jerga, temporadas festivas regionales (como la
+Feria de las Flores, el Carnaval de Barranquilla o la temporada decembrina) y preferencias
+climáticas adaptadas a la geografía colombiana (ropa térmica o de clima frío en Bogotá versus
+prendas frescas para zonas costeras)2.
+
+Algoritmo de Subasta Inversa y Asignación de Tráfico (Modelo Temu)
+Para la categoría de productos multicategoría o prendas genéricas, la plataforma opera un
+motor de subastas inversas en tiempo real donde la red de proveedores compite directamente
+por la visibilidad en la aplicación1.
+El puntaje de visibilidad o asignación de tráfico (
+taller
+
+ofrecido por un
+
+se calcula mediante la siguiente función de optimización:
+
+En esta formulación,
+que
+
+) para un producto
+
+y
+
+categoría. El término
+
+representa el precio por unidad cotizado por el fabricante, mientras
+establecen los límites superior e inferior de precios aceptables para la
+define la puntuación de calidad histórica del taller (calculada en
+
+función de la tasa de devoluciones y revisiones de clientes),
+entrega y producción comprometido (lead time), y
+
+corresponde al tiempo de
+
+mide el cumplimiento de estándares
+
+laborales y socioambientales del taller. Los factores
+representan los pesos
+ponderados del sistema. Los fabricantes que ofrecen los precios más competitivos
+garantizando altos niveles de calidad y rapidez obtienen automáticamente la mayor cuota de
+
+impresiones en el algoritmo de recomendación1.
+
+Previsión de Demanda y Disparo Automático de Reabastecimiento
+Para evitar el costo de inventarios inmovilizados, la plataforma evalúa continuamente el
+desempeño de las micro-pruebas de producto lanzadas en la app1. Mediante una combinación
+de algoritmos de series temporales (Facebook Prophet, SARIMA) y redes neuronales de
+memoria a corto y largo plazo (LSTM), el sistema supervisa la conversión en tiempo real2.
+El umbral de reorden (
+en masa se define como:
+
+) que determina la transición de un micro-lote a una producción
+
+Donde
+,
+y
+representan la tasa de conversión, la tasa de clics y la tasa
+de adición al carrito respectivamente, comparadas contra sus valores de referencia
+(benchmarks). Si
+supera el umbral crítico
+dentro de las primeras 24 a 48
+horas de exposición en la app, la API del sistema central emite sin intervención humana una
+orden de compra masiva al taller asignado1.
+
+4. Digitalización de la Cadena de Suministro: Sistema
+MES SaaS Local
+El mayor cuello de botella en Colombia es la brecha digital de los talleres satélites de
+confección y pequeñas microempresas de manufactura, concentradas en departamentos
+como Antioquia (en municipios como Medellín, Donmatías, Rionegro, Santuario, Yarumal, Santa
+Rosa de Osos y Guarne), Bogotá D.C., Santander y Valle del Cauca6. Para aplicar el modelo
+C2M, es indispensable desplegar una plataforma de Manufacturing Execution System (MES)
+multi-inquilino (multi-tenant) basada en la nube, de uso obligatorio para los fabricantes
+asociados1.
+El sistema MES se distribuye como una Aplicación Web Progresiva (PWA) de bajo consumo de
+datos, optimizada para funcionar en dispositivos móviles de gama media o tabletas industriales
+dentro de los talleres. Su arquitectura opera bajo un enfoque Offline-First, almacenando datos
+de producción localmente mediante IndexedDB y sincronizándolos automáticamente con el
+bus de eventos de la nube central en cuanto se detecta conexión a la red.
+Entre sus funcionalidades principales se destaca la gestión de producción ágil en micro-lotes
+(modelo LATR), habilitando la emisión de órdenes de fabricación para lotes iniciales de solo 50
+a 200 unidades por diseño1. El sistema calcula la explosión de materiales (BOM - Bill of
+Materials) y verifica la disponibilidad de insumos en los proveedores de textiles locales antes de
+confirmar la orden1. Esta integración reduce los ciclos tradicionales de manufactura de 60-90
+días a ciclos de 3 a 10 días desde la creación digital del patrón hasta la entrega del paquete en
+el centro de consolidación local1.
+
+Asimismo, el MES incluye telemetría de planta mediante el escaneo de códigos QR en cada
+estación de trabajo, registrando en tiempo real el avance en las fases de corte, confección,
+estampado, lavandería, empaque y acabados6. Los fabricantes de telas e insumos en Colombia
+se conectan a este ecosistema mediante APIs para recibir alertas tempranas sobre
+requerimientos de materia prima, sincronizando inventarios y optimizando el uso de la
+capacidad instalada bajo principios de manufactura esbelta (Lean Manufacturing)2.
+
+5. Integración Logística de Última Milla y Modelos de
+Custodia en Colombia
+La topología geográfica colombiana presenta retos logísticos particulares debido a la
+infraestructura vial entre regiones montañosas3. Para mantener los estándares de entrega del
+modelo C2M, la infraestructura debe orquestar múltiples proveedores logísticos nacionales
+mediante un servicio de enrutamiento inteligente (Logistics Router Service)3.
+
+Estrategia de Modelos de Custodia
+El sistema operativo admite dos modalidades logísticas en función de la capacidad instalada
+del fabricante1:
+1.​ Modelo de Custodia Completa (Full-Custody): El fabricante entrega la producción
+terminada en un centro de consolidación y procesamiento (Fulfillment Center) propio de
+la plataforma situado en áreas estratégicas (como Rionegro o la sabana de Bogotá)1. La
+startup asume el almacenamiento, la preparación del paquete (pick & pack), el empaque
+unificado, el envío de última milla y la gestión de servicio al cliente1.
+2.​ Modelo de Media Custodia (Half-Custody): El taller local almacena su inventario ya
+empaquetado bajo los estándares de la plataforma1. Al momento de generarse una
+venta, el software genera automáticamente la guía de transporte y solicita una recogida
+en el taller por parte de un operador de última milla1.
+
+Integración API con Operadores Logísticos Locales
+El sistema backend expone un motor de abstracción logística que interactúa en tiempo real
+con las APIs REST de la red de transportadores locales3. Un algoritmo de toma de decisiones
+evalúa el destino, la dimensión del paquete, el nivel de servicio y el costo para asignar
+dinámicamente cada despacho al operador óptimo.
+Operador
+Logístico
+
+Tipo de Servicio
+API
+
+Cobertura /
+Alcance
+
+Caso de Uso en la
+Plataforma
+
+Coordinadora
+
+Web Services REST
+/ SOAP16
+
+Cobertura nacional
+masiva, 1,400
+puntos de entrega
+en el país15
+
+Envíos
+intermunicipales
+estándar,
+distribución masiva
+
+desde centros de
+consolidación15.
+Servientrega
+
+REST API /
+Webhooks
+
+Cobertura del 98%
+del territorio
+colombiano (>3,510
+centros de
+solución, 2,000
+vehículos)15
+
+Logística inversa
+(devoluciones),
+envíos a municipios
+secundarios y
+zonas rurales15.
+
+99minutos
+
+REST API Native
+
+Zonas urbanas
+principales (Bogotá,
+Medellín, Cali)15
+
+Envíos Same-Day,
+Next-Day y
+entregas
+ultrarrápidas para
+compras de alta
+prioridad15.
+
+Mensajeros
+Urbanos
+
+REST API / Route
+Optimization3
+
+Ciudades
+principales
+(Entregas
+intra-urbanas en
+moto/furgón)15
+
+Logística exprés de
+ultra corta
+distancia, despacho
+directo desde
+talleres urbanos15.
+
+El sistema consolida la información de rastreo (tracking updates) mediante un receptor central
+de webhooks, unificando los estados de entrega en una única experiencia dentro de la
+aplicación móvil15.
+
+6. Integración de Pagos Locales, Tokenización y
+Ciberseguridad
+En Colombia, la penetración de medios de pago digitales alternativos al crédito tradicional
+exige la integración nativa de pasarelas locales que soporten la infraestructura bancaria y de
+billeteras digitales del país4. Se establece una integración directa con la API de Wompi,
+aprovechando su cobertura de los instrumentos financieros colombianos4.
+Método de Pago
+
+Integración
+Técnica API
+
+Mecanismo de
+Procesamiento
+
+Consideraciones
+de UX y
+Conversión
+
+PSE (Pagos
+Seguros en Línea)
+
+API Directa POST
+/v1/transactions
+(payment_method_
+
+Redirección/Iframe
+seguro al banco
+emisor (Cuenta de
+
+Crucial para la
+población
+bancarizada sin
+
+type: PSE)18
+
+Ahorros/Corriente)4
+
+tarjeta de crédito.
+Requiere captura
+de Cédula y Tipo de
+Persona20.
+
+Nequi
+
+API Directa
+(payment_method_
+type: NEQUI)18
+
+Invocación
+asíncrona mediante
+envío de
+notificación Push al
+celular del usuario
+(10 dígitos)18
+
+Tasa de conversión
+elevadísima en
+segmentos jóvenes.
+Requiere
+long-polling o
+recepción de
+webhooks para
+confirmación18.
+
+Daviplata
+
+API Directa con
+Tokenización OTP17
+
+Confirmación
+mediante clave
+dinámica OTP
+enviada por
+SMS/App al
+usuario19
+
+Permite capturar
+transacciones de
+billeteras digitales
+del grupo
+Davivienda4.
+
+Botón
+Bancolombia / QR
+
+OAuth Integrado /
+API Wompi17
+
+Transferencia
+directa entre
+cuentas
+Bancolombia con
+experiencia Single
+Sign-On
+[cite: 4, 18]
+
+Elimina la fricción
+en el checkout para
+la base de clientes
+de la principal
+entidad bancaria
+del país4.
+
+Tarjetas Débito /
+Crédito
+
+Tokenización
+On-Site mediante
+Wompi.js (JWE
+RSA-OAEP-256)17
+
+Procesamiento
+directo en el
+checkout sin
+redirección
+externa17
+
+Cumplimiento
+PCI-DSS Level 1
+delegando el
+almacenamiento de
+datos sensibles a la
+bóveda del
+adquirente2.
+
+Efectivo en
+Corresponsales
+
+Generación de
+referencia única vía
+API17
+
+Código de
+referencia para
+pago en
+corresponsales
+Bancolombia /
+
+Inclusión del
+segmento de
+consumidores no
+bancarizados o
+temerosos del pago
+
+Redes de pago
+físicas4
+
+digital directo4.
+
+Arquitectura de Notificaciones Vía Webhooks y Firma Criptográfica
+Debido a que métodos como PSE, Nequi y transferencias bancarias funcionan de manera
+asíncrona, la infraestructura expone un microservicio receptor de eventos (Webhooks)
+escalable horizontalmente17. Para asegurar la autenticidad de las notificaciones enviadas por la
+pasarela de pagos y mitigar ataques de suplantación de identidad (spoofing), el sistema valida
+obligatoriamente la firma criptográfica incluida en los encabezados HTTP22.
+El proceso se inicia cuando el receptor obtiene una petición HTTP POST en el endpoint de
+eventos. El servidor extrae la firma del encabezado X-Signature y recalcula la suma Hash
+concatenando la referencia de la transacción, el estado devuelto, el monto expresado en
+centavos, la fecha del evento y la clave secreta asignada en el entorno de producción21. Si el
+valor recalculado coincide exactamente con la firma recibida, el evento se publica en el bus de
+Apache Kafka para actualizar el estado del pedido a "Aprobado" e iniciar de inmediato el flujo
+de empaque o fabricación21. Si la firma resulta inválida, la petición se descuenta y se emite una
+alerta de seguridad de red22.
+
+Ciberseguridad y Cumplimiento Regulatorio
+La plataforma implementa controles perimetrales mediante Cloudflare Magic Transit y reglas
+WAF para bloquear bots maliciosos que intenten raspado de datos (scraping) del catálogo o
+ejecuten ataques de denegación de servicio (DDoS)2. Los datos se cifran en tránsito mediante
+TLS 1.3 y en reposo mediante el algoritmo AES-256 gestionado por AWS KMS2.
+En materia de privacidad y cumplimiento normativo, la infraestructura se adecúa a la Ley 1581
+de 2012 (Estatuto de Protección de Datos Personales en Colombia - Hábeas Data)2. Las bases
+de datos que contienen información de los consumidores se aíslan dentro de Redes Privadas
+Virtuales (VPC) con accesos restringidos y registro inmutable de auditorías mediante AWS
+CloudTrail2.
+
+7. Frontend Multi-Plataforma y Experiencia del
+Consumidor
+El canal prioritario de venta para los modelos C2M es el dispositivo móvil2. El frontend está
+diseñado bajo la filosofía Mobile-First, combinando tecnologías multiplataforma para el
+aplicativo nativo con arquitecturas desacopladas para el canal web2.
+La aplicación móvil nativa se desarrolla en Flutter (o React Native), permitiendo mantener una
+base de código única para los sistemas operativos iOS y Android con un alto rendimiento de
+renderizado2. La app integra capacidades de cámara nativas para la ejecución de búsqueda
+visual: los usuarios pueden tomar una foto a una prenda de vestir en la calle o subir una imagen
+de referencia para que el motor de OpenSearch y modelos de visión por computadora
+encuentren productos idénticos o similares dentro del catálogo local2.
+
+Para el canal web, se adopta una estructura de Micro-frontends basada en Next.js y React, lo
+que permite dividir la interfaz en componentes independientes (como el módulo de búsqueda,
+el carrito de compras y la gestión del perfil)2. Esto facilita que equipos de desarrollo autónomos
+desplieguen mejoras continuas sin poner en riesgo la estabilidad global de la tienda2. Además,
+se contemplan módulos de Realidad Aumentada (AR) sobre WebXR, ARKit y ARCore para
+ofrecer probadores virtuales de prendas y accesorios, optimizando la decisión de compra y
+reduciendo la tasa de devolución por expectativas de talla o caída de la tela2.
+
+8. Gobernanza, Trazabilidad ESG y Protección de
+Propiedad Intelectual
+Una de las debilidades estructurales que han enfrentado plataformas globales como Shein y
+Temu radica en los cuestionamientos éticos, los riesgos de infracción de marcas y el impacto
+ambiental1. Para asegurar la sostenibilidad de la startup en el mercado colombiano, la
+arquitectura incorpora módulos nativos de auditoría y gobierno corporativo1.
+
+Motor de Protección de Propiedad Intelectual (IP Protection Engine)
+Antes de que un nuevo producto generado por los algoritmos de tendencia o subido por un
+proveedor sea publicado en la aplicación, la imagen renderizada pasa por un microservicio de
+inspección automática1. Este servicio compara el embedding vectorial de la prenda contra una
+base de datos de patentes, diseños registrados y marcas comerciales1. Si la similitud del diseño
+supera un valor del 85% respecto a una marca registrada de terceros, el ítem es bloqueado
+automáticamente y enviado a revisión manual por un equipo legal1.
+
+Módulo de Trazabilidad ESG y Huella de Carbono
+A través del software MES SaaS desplegado en los talleres, el sistema realiza auditorías
+digitales continuas para garantizar que las unidades productivas cumplan con las normativas
+laborales colombianas (como el control de jornadas laborales y la verificación del costo-minuto
+real para garantizar salarios dignos)1.
+En el ámbito logístico, el motor de enrutamiento integra algoritmos de optimización verde
+(similares a la iniciativa Ruta Verde), calculando la huella de carbono estimada de cada opción
+de envío e incentivando la consolidación de paquetes para minimizar las emisiones de CO₂ en
+el transporte interurbano e intraurbano3.
+
+9. Conclusiones y Hoja de Ruta de Implementación
+La creación de una startup de comercio electrónico basada en el modelo C2M en Colombia
+representa una oportunidad estratégica para dinamizar la industria manufacturera y textil del
+país1. La arquitectura propuesta sustituye la dependencia de importaciones transfronterizas
+por una red ágil de talleres locales hiperconectados1.
+El plan de despliegue tecnológico se estructura en tres fases progresivas:
+La primera fase (Meses 1 a 3) se enfoca en el establecimiento del núcleo de infraestructura y
+pagos. Incluye el aprovisionamiento de la nube híbrida sobre la AWS Local Zone de Bogotá y los
+
+puntos de presencia de Cloudflare8, la implementación de los microservicios transaccionales
+centrales, la integración de la pasarela de pagos Wompi (soportando PSE, Nequi y tarjetas
+tokenizadas)17 y el lanzamiento del aplicativo móvil en versión MVP2.
+La segunda fase (Meses 4 a 6) aborda la digitalización de la red C2M y la logística. Comprende
+el despliegue de la PWA del sistema MES SaaS en los primeros talleres satélites piloto de
+Antioquia y Bogotá D.C.1, habilitando la producción en micro-lotes de 50 a 200 unidades1. En
+paralelo, se activan los conectores API con los operadores logísticos clave (Coordinadora,
+Servientrega, 99minutos y Mensajeros Urbanos) bajo esquemas de custodia completa y media
+custodia1.
+La tercera fase (Meses 7 a 9) escala la plataforma mediante inteligencia algorítmica y
+gobernanza. Se activan los motores predictivos de búsqueda de tendencias en redes sociales2,
+el sistema de subastas inversas para proveedores1, los algoritmos de reorden automático por
+demanda2 y las herramientas de auditoría para la protección de propiedad intelectual y
+trazabilidad ESG1.
+Esta arquitectura técnica garantiza que la startup opere con estándares internacionales de
+disponibilidad, velocidad y ciberseguridad2, al tiempo que se adapta de manera precisa a las
+realidades financieras, logísticas e industriales del entorno colombiano3.
+
+Obras citadas
+1.​ https://drive.google.com/open?id=1HXMVDJahK95RDnrRPUc8_pdkXFtTz5X7mJs
+
+w-ECdDXc
+2.​ https://drive.google.com/open?id=1JKm2uCPdi0hRjC2aedbk1_0v91XDjmaQ0fZsc
+UeauYk
+3.​ Impacto de la Inteligencia Artificial en la Optimización Logística Juan David
+Arroyave Ramírez Asesor Magister Gabriel Jaime - Repositorio Institucional
+UNAD,
+https://repository.unad.edu.co/bitstream/handle/10596/73470/Jdarroyaver.pdf?se
+quence=1&isAllowed=y
+4.​ Wompi en Shopify: Ya puedes instalar la pasarela de Bancolombia,
+https://btodigital.com/instalar-wompi-en-shopify/
+5.​ El trabajo decente : análisis de caso desde las prácticas de gestión humana en el
+cluster textil, confección, diseño y moda - Eafit,
+https://repository.eafit.edu.co/server/api/core/bitstreams/f1e35365-6130-49bc-a4
+00-1a0dd40ceb28/content
+6.​ Enlazando Moda - INEXMODA, https://inexmoda.org.co/enlazando-moda/
+7.​ AWS Local Zones en Colombia: Baja latencia y alto rendimiento - Clouxter,
+https://clouxter.com/blog/aws-local-zone-en-colombia/
+8.​ 2600 meters closer to the stars: Cloudflare Data Center #149 in Bogotá,
+Colombia, https://blog.cloudflare.com/bogota/
+9.​ AWS Local Zones - Descripción del producto - YouTube,
+https://www.youtube.com/watch?v=VrcXxFSMpFg
+10.​Ubicaciones de zonas locales de AWS,
+
+https://aws.amazon.com/es/about-aws/global-infrastructure/localzones/locations/
+11.​ Colombia: AWS Local Zones, nueva infraestructura en la nube - Parada Visual,
+https://www.paradavisual.com/colombia-aws-local-zones-nueva-infraestructuraen-la-nube/
+12.​Colombia: AWS anuncia AWS Local Zones - PrensarioHub,
+https://www.prensariohub.com/colombia-aws-anuncia-aws-local-zones/
+13.​Experimente sus primeras cargas de trabajo en AWS Local Zones | Amazon Web
+Services,
+https://aws.amazon.com/es/blogs/aws-spanish/experimente-sus-primeras-cargas
+-de-trabajo-en-aws-local-zones/
+14.​ÉPICA - RETO DE INNOVACIÓN 2026 - INEXMODA,
+https://inexmoda.org.co/epica-reto-de-innovacion-2026/
+15.​Shipping to Colombia: Discover the Top 10 Couriers - Enviame,
+https://enviame.io/en/shipping-to-colombia/
+16.​Declaración de productos en envíos internacionales - Centro de ayuda Skydropx,
+https://help.skydropx.com/articulos-cda/declaracion-de-productos-en-envios-int
+ernacionales
+17.​Shopify | Wompi Docs,
+https://docs.wompi.co/docs/colombia/wompi-shopify-plugin/
+18.​VTEX | Wompi Docs, https://docs.wompi.co/docs/colombia/wompi-vtex/
+19.​Datos de prueba en Sandbox | Wompi Docs,
+https://docs.wompi.co/docs/colombia/datos-de-prueba-en-sandbox/
+20.​Payment Methods | Wompi Docs,
+https://docs.wompi.co/en/docs/colombia/metodos-de-pago/
+21.​Usa nuestra API de Pagos a Terceros - Wompi Docs,
+https://docs.wompi.co/docs/colombia/introduccion-pagos-a-terceros/
+22.​Eventos - Wompi Docs, https://docs.wompi.co/docs/colombia/eventos/
+
+
