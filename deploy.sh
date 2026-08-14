@@ -18,7 +18,7 @@ echo -e "${CYAN} Iniciando Despliegue de Proyecto C2M en VPS Hostinger${NC}"
 echo -e "${CYAN}=====================================================${NC}"
 
 # 1. Configuración del Kernel de Linux para OpenSearch
-echo -e "\n${YELLOW}[1/5] Verificando parámetros del kernel Linux (vm.max_map_count)...${NC}"
+echo -e "\n${YELLOW}[1/6] Verificando parámetros del kernel Linux (vm.max_map_count)...${NC}"
 CURRENT_MAP_COUNT=$(sysctl -n vm.max_map_count 2>/dev/null || echo 0)
 if [ "$CURRENT_MAP_COUNT" -lt 262144 ]; then
     echo -e "${YELLOW}Ajustando vm.max_map_count a 262144 para OpenSearch...${NC}"
@@ -32,8 +32,19 @@ else
     echo -e "${GREEN}✓ vm.max_map_count está configurado correctamente ($CURRENT_MAP_COUNT).${NC}"
 fi
 
-# 2. Verificación de Docker y Docker Compose
-echo -e "\n${YELLOW}[2/5] Comprobando dependencias de Docker...${NC}"
+# 2. Apertura de Firewall UFW si está activo
+echo -e "\n${YELLOW}[2/6] Verificando reglas de firewall UFW...${NC}"
+if command -v ufw &> /dev/null; then
+    if ufw status | grep -q "active"; then
+        echo -e "${YELLOW}Habilitando tráfico entrante en puerto 80 (HTTP) y 443 (HTTPS)...${NC}"
+        ufw allow 80/tcp 2>/dev/null || sudo ufw allow 80/tcp 2>/dev/null || true
+        ufw allow 443/tcp 2>/dev/null || sudo ufw allow 443/tcp 2>/dev/null || true
+        echo -e "${GREEN}✓ Puertos 80 y 443 permitidos en UFW.${NC}"
+    fi
+fi
+
+# 3. Verificación de Docker y Docker Compose
+echo -e "\n${YELLOW}[3/6] Comprobando dependencias de Docker...${NC}"
 if ! command -v docker &> /dev/null; then
     echo -e "${RED}Error: Docker no está instalado en este servidor.${NC}"
     echo "Por favor instala Docker ejecutando: curl -fsSL https://get.docker.com | sh"
@@ -52,8 +63,8 @@ else
 fi
 echo -e "${GREEN}✓ Usando comando Docker Compose: $COMPOSE_CMD${NC}"
 
-# 3. Verificación de Variables de Entorno (.env)
-echo -e "\n${YELLOW}[3/5] Verificando archivo de entorno (.env)...${NC}"
+# 4. Verificación de Variables de Entorno (.env)
+echo -e "\n${YELLOW}[4/6] Verificando archivo de entorno (.env)...${NC}"
 if [ ! -f .env ]; then
     if [ -f .env.example ]; then
         echo -e "${YELLOW}No se encontró .env. Generando .env a partir de .env.example...${NC}"
@@ -67,13 +78,13 @@ else
     echo -e "${GREEN}✓ Archivo .env presente.${NC}"
 fi
 
-# 4. Construcción y Levantamiento de Contenedores
-echo -e "\n${YELLOW}[4/5] Desplegando servicios con Docker Compose...${NC}"
+# 5. Construcción y Levantamiento de Contenedores
+echo -e "\n${YELLOW}[5/6] Desplegando servicios con Docker Compose...${NC}"
 $COMPOSE_CMD down --remove-orphans || true
 $COMPOSE_CMD up -d --build
 
-# 5. Verificación de Estado y Salud de Contenedores
-echo -e "\n${YELLOW}[5/5] Esperando a que los servicios completen su inicialización...${NC}"
+# 6. Verificación de Estado y Salud de Contenedores
+echo -e "\n${YELLOW}[6/6] Esperando a que los servicios inicien...${NC}"
 sleep 5
 
 echo -e "\n${CYAN}=====================================================${NC}"

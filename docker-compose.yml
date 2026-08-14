@@ -44,16 +44,11 @@ services:
       - node.name=opensearch-node1
       - discovery.type=single-node
       - DISABLE_SECURITY_PLUGIN=true
-      - OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m
+      - OPENSEARCH_JAVA_OPTS=-Xms256m -Xmx256m
     ports:
       - "127.0.0.1:9200:9200"
     volumes:
       - opensearch_data:/usr/share/opensearch/data
-    healthcheck:
-      test: ["CMD-SHELL", "curl -s -f http://localhost:9200/_cat/health || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
 
   # API Middleware Python MVC (FastAPI)
   backend:
@@ -77,17 +72,9 @@ services:
     volumes:
       - ./backend/cdn_uploads:/app/cdn_uploads
     depends_on:
-      postgres:
-        condition: service_healthy
-      mongodb:
-        condition: service_healthy
-      opensearch:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      - postgres
+      - mongodb
+      - opensearch
 
   # Frontend Vue 3 + Proxy Reverso Nginx
   frontend:
@@ -99,8 +86,7 @@ services:
     ports:
       - "80:80"
     depends_on:
-      backend:
-        condition: service_healthy
+      - backend
 
 volumes:
   postgres_data:
